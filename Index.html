@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo Premium - Autos & Motos</title>
+    <!-- Bootstrap 5.3.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Estilos Personalizados -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- NAVBAR FIJA CON BLUR -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top navbar-premium">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <i class="bi bi-shield-shaded text-warning me-2 fs-3"></i>
+                <span class="fw-bold tracking-wider text-uppercase">Apex Premium</span>
+            </a>
+            
+            <div class="mx-auto my-2 my-lg-0 w-50">
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-secondary text-secondary">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" id="realtime-search" class="form-control bg-transparent border-secondary text-white" placeholder="Buscar por marca, modelo o tipo...">
+                </div>
+            </div>
+
+            <button class="btn btn-outline-gold position-relative" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartSidebar">
+                <i class="bi bi-cart3 fs-5"></i>
+                <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- HERO BANNER -->
+    <header class="hero-banner">
+        <div>
+            <i class="bi bi-gem fs-1 text-warning mb-2 d-block"></i>
+            <h1 class="hero-title">CATÁLOGO <span>PREMIUM</span></h1>
+            <p class="text-secondary lead fs-4">Experiencias exclusivas sobre ruedas</p>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="container my-5">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="catalog-container">
+            <!-- Las tarjetas de vehículos se renderizan dinámicamente mediante JS -->
+        </div>
+    </main>
+
+    <!-- OFFCANVAS: CARRITO INTELIGENTE -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="cartSidebar" aria-labelledby="cartSidebarLabel">
+        <div class="offcanvas-header border-bottom border-secondary">
+            <h5 class="offcanvas-title" id="cartSidebarLabel"><i class="bi bi-bag-check me-2 text-warning"></i>Tu Garaje Selección</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            <div id="cart-items-container" class="flex-grow-1 overflow-y-auto mb-3">
+                <!-- Items del carrito cargados por JS -->
+            </div>
+            <div class="border-top border-secondary pt-3">
+                <div class="d-flex justify-content-between fs-5 mb-3">
+                    <span>Total Estimado:</span>
+                    <span id="cart-total" class="text-warning fw-bold">$0</span>
+                </div>
+                <button class="btn btn-gold w-100 py-2" id="btn-checkout">
+                    <i class="bi bi-file-earmark-pdf me-2"></i>Generar Factura y Contrato
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIGURACIÓN DE ALQUILER -->
+    <div class="modal fade" id="rentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-warning" id="rentModalTitle">Configurar Alquiler</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <img id="modal-vehicle-img" src="" alt="" class="rounded me-3" style="width: 80px; height: 60px; object-fit: cover;">
+                        <div>
+                            <h6 id="modal-vehicle-name" class="mb-1"></h6>
+                            <small class="text-secondary" id="modal-vehicle-rate"></small>
+                        </div>
+                    </div>
+                    <form id="rent-form">
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Fecha de Inicio</label>
+                            <input type="date" id="rent-start" class="form-control bg-secondary text-white border-0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Fecha de Devolución</label>
+                            <input type="date" id="rent-end" class="form-control bg-secondary text-white border-0" required>
+                        </div>
+                        <div class="p-3 bg-black rounded d-flex justify-content-between align-items-center">
+                            <span>Total Días: <strong id="calc-days" class="text-white">0</strong></span>
+                            <span class="fs-5">Subtotal: <strong id="calc-subtotal" class="text-warning">$0</strong></span>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-gold" id="btn-confirm-rent">Agregar al Carrito</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PLANTILLA PREMIUM PARA GENERACIÓN DEL PDF -->
+    <div id="invoice-template" class="d-none bg-white text-dark p-5" style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 800px; margin: 0 auto;">
+        <!-- Encabezado de la Empresa -->
+        <div class="row align-items-center border-bottom border-2 pb-4 mb-4" style="border-color: #d4af37 !important;">
+            <div class="col-7">
+                <h1 class="fw-bold m-0" style="color: #0b0c10; letter-spacing: 2px;">APEX PREMIUM S.R.L.</h1>
+                <p class="text-muted m-0 small">RNC: 1-31-55555-2 • Av. Anacaona #42, Bella Vista</p>
+                <p class="text-muted m-0 small">Santo Domingo, República Dominicana • Tel: 809-555-0199</p>
+            </div>
+            <div class="col-5 text-end">
+                <h2 class="text-uppercase fw-light m-0" style="color: #d4af37; letter-spacing: 3px;">CONTRATO & FACTURA</h2>
+                <div class="mt-2 text-muted small">
+                    <div><strong>No. Transacción:</strong> <span id="pdf-tx-id" class="fw-bold text-dark"></span></div>
+                    <div><strong>Fecha Emisión:</strong> <span id="pdf-date"></span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información del Cliente / Términos -->
+        <div class="row mb-5 small">
+            <div class="col-6">
+                <h5 class="text-uppercase fw-bold text-secondary border-bottom pb-1 mb-2" style="font-size: 0.85rem;">Datos del Adquiriente</h5>
+                <div class="fw-bold text-dark fs-6 mb-1">Mabel Ernestina Miliano</div>
+                <div class="text-muted">Registro de Miembro Premium Apex</div>
+                <div class="text-muted">Estado del Cliente: Certificado / Elegible</div>
+            </div>
+            <div class="col-6 text-end">
+                <h5 class="text-uppercase fw-bold text-secondary border-bottom pb-1 mb-2" style="font-size: 0.85rem;">Términos de Operación</h5>
+                <div class="text-muted"><strong>Moneda de Pago:</strong> USD ($)</div>
+                <div class="text-muted"><strong>Método:</strong> Transferencia Bancaria Directa</div>
+                <div class="text-muted"><strong>Estatus de Entrega:</strong> Sujeto a Verificación de Firma</div>
+            </div>
+        </div>
+
+        <!-- Tabla de Artículos -->
+        <div class="table-responsive mb-4">
+            <table class="table table-striped table-bordered align-middle small">
+                <thead class="table-dark text-uppercase" style="background-color: #0b0c10;">
+                    <tr>
+                        <th class="py-3 px-3" style="width: 40%;">Vehículo Especificación</th>
+                        <th class="py-3 text-center" style="width: 20%;">Vista Previa</th>
+                        <th class="py-3 text-center" style="width: 15%;">Modalidad</th>
+                        <th class="py-3 px-3" style="width: 25%;">Período / Cobertura</th>
+                        <th class="py-3 text-end px-3" style="width: 20%;">Monto Neto</th>
+                    </tr>
+                </thead>
+                <tbody id="pdf-table-items">
+                    <!-- Elementos dinámicos inyectados por JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Resumen Financiero Desplazado a la Derecha -->
+        <div class="row justify-content-end mb-5">
+            <div class="col-md-5 col-12 text-end">
+                <div class="d-flex justify-content-between p-2 border-bottom">
+                    <span class="text-muted">Subtotal Neto:</span>
+                    <span id="pdf-subtotal" class="fw-bold text-dark"></span>
+                </div>
+                <div class="d-flex justify-content-between p-2 border-bottom">
+                    <span class="text-muted">Impuestos Tasados (0%):</span>
+                    <span class="text-dark">$0.00 USD</span>
+                </div>
+                <div class="d-flex justify-content-between p-2 mt-2 rounded bg-light border-start border-3" style="border-color: #d4af37 !important;">
+                    <span class="fw-bold text-uppercase text-dark m-0">Total General:</span>
+                    <span id="pdf-total-amount" class="fw-bold fs-5 text-dark"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cláusula de Responsabilidad y Firmas Corporativas Cruzadas -->
+        <div class="mt-5 pt-4 border-top text-muted" style="font-size: 0.75rem; line-height: 1.5;">
+            <p class="mb-5 text-justify">
+                <strong>Cláusula de Responsabilidad Limitada:</strong> El adquiriente declara de mutuo acuerdo recibir la propiedad u objeto de renting detallado en este documento en perfectas condiciones estéticas y funcionales. Para alquileres, el retraso en la entrega conllevará una penalización automática del 15% diario sobre la tarifa base estipulada.
+            </p>
+            
+            <div class="row pt-4 text-center text-dark fw-bold">
+                <div class="col-5">
+                    <div class="border-top border-dark pt-2 px-2 mx-auto" style="width: 90%;">
+                        <small class="text-muted d-block fw-light mb-1">Por la Empresa</small>
+                        Apex Premium S.R.L.
+                    </div>
+                </div>
+                <div class="col-5 offset-2">
+                    <div class="border-top border-dark pt-2 px-2 mx-auto" style="width: 90%;">
+                        <small class="text-muted d-block fw-light mb-1">Firma del Adquiriente</small>
+                        Mabel E. Miliano
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5.3.3 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- html2pdf.js para exportar a PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Lógica de la SPA -->
+    <script src="app.js"></script>
+</body>
+</html>
